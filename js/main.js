@@ -71,11 +71,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("contact-form");
   var submitBtn = document.getElementById("submit-btn");
   var statusEl = document.getElementById("form-status");
-  var FORM_ENDPOINT = "https://formcarry.com/s/YOUR_FORM_ID";
+  var FORM_ENDPOINT = "https://formcarry.com/s/gLxDSJ3_Net";
 
   function sanitizePhone(value) {
-    var hasLeadingPlus = value.trim().charAt(0) === "+";
-    var digitsOnly = value.replace(/\D/g, "");
+    var trimmed = value.trim();
+    var hasLeadingPlus = trimmed.charAt(0) === "+";
+    var digitsOnly = trimmed.replace(/\D/g, "");
     return hasLeadingPlus ? "+" + digitsOnly : digitsOnly;
   }
 
@@ -93,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function isValidEmail(value) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value.trim());
   }
 
   function setFieldInvalid(field, invalid) {
@@ -133,6 +134,10 @@ document.addEventListener("DOMContentLoaded", function () {
       setFieldInvalid(emailInput, false);
     });
 
+    consentInput.addEventListener("change", function () {
+      setFieldInvalid(consentInput, false);
+    });
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
 
@@ -146,32 +151,38 @@ document.addEventListener("DOMContentLoaded", function () {
       var nameOk = isValidName(name);
       var phoneOk = isValidPhone(phone);
       var emailOk = isValidEmail(email);
+      var consentOk = Boolean(consent);
 
       setFieldInvalid(nameInput, !nameOk);
       setFieldInvalid(phoneInput, !phoneOk);
       setFieldInvalid(emailInput, !emailOk);
+      setFieldInvalid(consentInput, !consentOk);
+
+      var errors = [];
+      var firstInvalid = null;
 
       if (!nameOk) {
-        statusEl.textContent = "Имя должно содержать только буквы, пробел или дефис (от 2 символов).";
-        nameInput.focus();
-        return;
+        errors.push("имя (от 2 букв, пробел или дефис)");
+        firstInvalid = firstInvalid || nameInput;
       }
-
       if (!phoneOk) {
-        statusEl.textContent = "Телефон должен содержать только цифры и необязательный + в начале (10–15 цифр).";
-        phoneInput.focus();
-        return;
+        errors.push("телефон (10–15 цифр, необязательный + в начале, например 89783168530)");
+        firstInvalid = firstInvalid || phoneInput;
       }
-
       if (!emailOk) {
-        statusEl.textContent = "Введите корректный e-mail, например name@domain.ru.";
-        emailInput.focus();
-        return;
+        errors.push("e-mail (например name@domain.ru)");
+        firstInvalid = firstInvalid || emailInput;
+      }
+      if (!consentOk) {
+        errors.push("согласие на обработку персональных данных");
+        firstInvalid = firstInvalid || consentInput;
       }
 
-      if (!consent) {
-        statusEl.textContent = "Подтвердите согласие на обработку персональных данных.";
-        consentInput.focus();
+      if (errors.length > 0) {
+        statusEl.textContent = "Проверьте поля: " + errors.join("; ") + ".";
+        if (firstInvalid) {
+          firstInvalid.focus();
+        }
         return;
       }
 
@@ -201,6 +212,7 @@ document.addEventListener("DOMContentLoaded", function () {
           setFieldInvalid(nameInput, false);
           setFieldInvalid(phoneInput, false);
           setFieldInvalid(emailInput, false);
+          setFieldInvalid(consentInput, false);
         })
         .catch(function () {
           statusEl.textContent = "Не удалось отправить форму. Попробуйте отправить ещё раз.";
