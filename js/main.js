@@ -1,4 +1,7 @@
+/*global document, fetch*/
 document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
   var burgerBtn = document.getElementById("burger-btn");
   var mobileMenu = document.getElementById("mobile-menu");
 
@@ -77,24 +80,22 @@ document.addEventListener("DOMContentLoaded", function () {
     var trimmed = value.trim();
     var hasLeadingPlus = trimmed.charAt(0) === "+";
     var digitsOnly = trimmed.replace(/\D/g, "");
-    return hasLeadingPlus ? "+" + digitsOnly : digitsOnly;
-  }
-
-  function sanitizeName(value) {
-    return value.replace(/[^A-Za-zА-Яа-яЁё\s-]/g, "");
+    return (hasLeadingPlus
+      ? "+"
+      : "") + digitsOnly;
   }
 
   function isValidPhone(value) {
     var digits = value.replace(/\D/g, "");
-    return /^\+?[0-9]{10,15}$/.test(value) && digits.length >= 10 && digits.length <= 15;
+    return (/^\+?[0-9]{10,15}$/).test(value) && digits.length >= 10 && digits.length <= 15;
   }
 
   function isValidName(value) {
-    return /^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s-]{1,59}$/.test(value.trim());
+    return (/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s-]{1,59}$/).test(value.trim());
   }
 
   function isValidEmail(value) {
-    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value.trim());
+    return (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/).test(value.trim());
   }
 
   function setFieldInvalid(field, invalid) {
@@ -115,18 +116,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var consentInput = form.elements.consent;
 
     nameInput.addEventListener("input", function () {
-      var filtered = sanitizeName(nameInput.value);
-      if (nameInput.value !== filtered) {
-        nameInput.value = filtered;
-      }
       setFieldInvalid(nameInput, false);
     });
 
     phoneInput.addEventListener("input", function () {
-      var filtered = sanitizePhone(phoneInput.value);
-      if (phoneInput.value !== filtered) {
-        phoneInput.value = filtered;
-      }
       setFieldInvalid(phoneInput, false);
     });
 
@@ -146,8 +139,6 @@ document.addEventListener("DOMContentLoaded", function () {
       var email = emailInput.value.trim();
       var consent = consentInput.checked;
 
-      phoneInput.value = phone;
-
       var nameOk = isValidName(name);
       var phoneOk = isValidPhone(phone);
       var emailOk = isValidEmail(email);
@@ -166,7 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
         firstInvalid = firstInvalid || nameInput;
       }
       if (!phoneOk) {
-        errors.push("телефон (10–15 цифр, необязательный + в начале, например 89783168530)");
+        errors.push("телефон (10–15 цифр, необязательный + в начале)");
         firstInvalid = firstInvalid || phoneInput;
       }
       if (!emailOk) {
@@ -186,6 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
+      phoneInput.value = phone;
       submitBtn.disabled = true;
       submitBtn.textContent = "Отправка...";
       statusEl.textContent = "";
@@ -202,25 +194,22 @@ document.addEventListener("DOMContentLoaded", function () {
           email: email,
           message: form.elements.message.value.trim()
         })
-      })
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error("Network error");
-          }
-          statusEl.textContent = "Заявка отправлена. Мы свяжемся с вами в ближайшее время.";
-          form.reset();
-          setFieldInvalid(nameInput, false);
-          setFieldInvalid(phoneInput, false);
-          setFieldInvalid(emailInput, false);
-          setFieldInvalid(consentInput, false);
-        })
-        .catch(function () {
-          statusEl.textContent = "Не удалось отправить форму. Попробуйте отправить ещё раз.";
-        })
-        .finally(function () {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Связь с нами";
-        });
+      }).then(function (response) {
+        if (!response.ok) {
+          throw new Error("Network error");
+        }
+        statusEl.textContent = "Заявка отправлена. Мы свяжемся с вами в ближайшее время.";
+        form.reset();
+        setFieldInvalid(nameInput, false);
+        setFieldInvalid(phoneInput, false);
+        setFieldInvalid(emailInput, false);
+        setFieldInvalid(consentInput, false);
+      }).catch(function () {
+        statusEl.textContent = "Не удалось отправить форму. Попробуйте отправить ещё раз.";
+      }).finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Связь с нами";
+      });
     });
   }
 });
