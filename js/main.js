@@ -27,16 +27,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var reviews = [
     {
-      quote: "«Команда оперативно решила задачу с оптимизацией запросов и настроила регулярные бэкапы. Сайт работает стабильно.»",
-      author: "Сергей Воробьёв, руководитель отдела разработки"
+      author: "Сергей Воробьёв, руководитель отдела разработки",
+      quote: (
+        "«Команда оперативно решила задачу с оптимизацией запросов "
+        + "и настроила регулярные бэкапы. Сайт работает стабильно.»"
+      )
     },
     {
-      quote: "«Перенесли проект на новый сервер без простоя и помогли привести в порядок модули интеграции.»",
-      author: "Анна Морозова, продакт-менеджер"
+      author: "Анна Морозова, продакт-менеджер",
+      quote: (
+        "«Перенесли проект на новый сервер без простоя "
+        + "и помогли привести в порядок модули интеграции.»"
+      )
     },
     {
-      quote: "«Прозрачная оценка часов и быстрая реакция по SLA — удобно для постоянного сопровождения.»",
-      author: "Дмитрий Соколов, коммерческий директор"
+      author: "Дмитрий Соколов, коммерческий директор",
+      quote: (
+        "«Прозрачная оценка часов и быстрая реакция по SLA — "
+        + "удобно для постоянного сопровождения.»"
+      )
     }
   ];
   var reviewIndex = 0;
@@ -53,7 +62,9 @@ document.addEventListener("DOMContentLoaded", function () {
     var item = reviews[reviewIndex];
     reviewText.textContent = item.quote;
     reviewAuthor.textContent = item.author;
-    reviewCounter.textContent = "0" + (reviewIndex + 1) + " / 0" + reviews.length;
+    reviewCounter.textContent = (
+      "0" + (reviewIndex + 1) + " / 0" + reviews.length
+    );
   }
   renderReview();
 
@@ -74,28 +85,32 @@ document.addEventListener("DOMContentLoaded", function () {
   var form = document.getElementById("contact-form");
   var submitBtn = document.getElementById("submit-btn");
   var statusEl = document.getElementById("form-status");
-  var FORM_ENDPOINT = "https://formcarry.com/s/gLxDSJ3_Net";
+  var FORM_ENDPOINT = "https://formcarry.com";
 
   function sanitizePhone(value) {
     var trimmed = value.trim();
     var hasLeadingPlus = trimmed.charAt(0) === "+";
     var digitsOnly = trimmed.replace(/\D/g, "");
-    return (hasLeadingPlus
-      ? "+"
-      : "") + digitsOnly;
+    if (hasLeadingPlus) {
+      return "+" + digitsOnly;
+    }
+    return digitsOnly;
   }
 
   function isValidPhone(value) {
     var digits = value.replace(/\D/g, "");
-    return (/^\+?[0-9]{10,15}$/).test(value) && digits.length >= 10 && digits.length <= 15;
+    var validFormat = (/^\+?[0-9]{10,15}$/).test(value);
+    return validFormat && digits.length >= 10 && digits.length <= 15;
   }
 
   function isValidName(value) {
-    return (/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s-]{1,59}$/).test(value.trim());
+    var namePattern = /^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s-]{1,59}$/;
+    return namePattern.test(value.trim());
   }
 
   function isValidEmail(value) {
-    return (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/).test(value.trim());
+    var emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    return emailPattern.test(value.trim());
   }
 
   function setFieldInvalid(field, invalid) {
@@ -183,29 +198,33 @@ document.addEventListener("DOMContentLoaded", function () {
       statusEl.textContent = "";
 
       fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
         body: JSON.stringify({
-          name: name,
-          phone: phone,
           email: email,
-          message: form.elements.message.value.trim()
-        })
+          message: form.elements.message.value.trim(),
+          name: name,
+          phone: phone
+        }),
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        method: "POST"
       }).then(function (response) {
         if (!response.ok) {
           throw new Error("Network error");
         }
-        statusEl.textContent = "Заявка отправлена. Мы свяжемся с вами в ближайшее время.";
+        statusEl.textContent = (
+          "Заявка отправлена. Мы свяжемся с вами в ближайшее время."
+        );
         form.reset();
         setFieldInvalid(nameInput, false);
         setFieldInvalid(phoneInput, false);
         setFieldInvalid(emailInput, false);
         setFieldInvalid(consentInput, false);
       }).catch(function () {
-        statusEl.textContent = "Не удалось отправить форму. Попробуйте отправить ещё раз.";
+        statusEl.textContent = (
+          "Не удалось отправить форму. Попробуйте отправить ещё раз."
+        );
       }).finally(function () {
         submitBtn.disabled = false;
         submitBtn.textContent = "Связь с нами";
