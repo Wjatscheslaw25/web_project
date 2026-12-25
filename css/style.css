@@ -192,6 +192,22 @@ img {
   cursor: pointer;
 }
 
+.mobile-acc__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-acc__btn::after {
+  content: "+";
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mobile-acc__btn[aria-expanded="true"]::after {
+  content: "−";
+}
+
 .mobile-acc__panel a {
   padding-left: 32px;
   color: #cfd5e3;
@@ -431,7 +447,7 @@ img {
 
 .form input.is-invalid,
 .form textarea.is-invalid {
-  border-color: var(--accent) !important;
+  border-color: var(--accent);
   outline: none;
 }
 
@@ -455,8 +471,11 @@ img {
   .competencies, .support-grid, .team {
     grid-template-columns: repeat(2, 1fr);
   }
-  .tariffs, .cases {
+  .tariffs {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .cases {
+    grid-template-columns: repeat(2, 1fr);
   }
   .case-card--wide {
     grid-column: span 2;
