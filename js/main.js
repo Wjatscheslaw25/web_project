@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
-  // --- Мобильное меню ---
   var burgerBtn = document.getElementById("burger-btn");
   var mobileMenu = document.getElementById("mobile-menu");
+
   if (burgerBtn && mobileMenu) {
     burgerBtn.addEventListener("click", function () {
       var expanded = burgerBtn.getAttribute("aria-expanded") === "true";
@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // --- Слайдер отзывов ---
   var reviews = [
     {
       quote: "«Команда оперативно решила задачу с оптимизацией запросов и настроила регулярные бэкапы. Сайт работает стабильно.»",
@@ -51,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var item = reviews[reviewIndex];
     reviewText.textContent = item.quote;
     reviewAuthor.textContent = item.author;
-    reviewCounter.textContent = "0" + (reviewIndex + 1) + "/ 0" + reviews.length;
+    reviewCounter.textContent = "0" + (reviewIndex + 1) + " / 0" + reviews.length;
   }
   renderReview();
 
@@ -61,6 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
       renderReview();
     });
   }
+
   if (nextBtn) {
     nextBtn.addEventListener("click", function () {
       reviewIndex = (reviewIndex + 1) % reviews.length;
@@ -68,21 +68,15 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // --- Валидация и отправка формы ---
   var form = document.getElementById("contact-form");
   var submitBtn = document.getElementById("submit-btn");
   var statusEl = document.getElementById("form-status");
-  var FORM_ENDPOINT = "https://formcarry.com/s/gLxDSJ3_Net"; // ТВОЙ РЕАЛЬНЫЙ ЭНДПОИНТ
+  var FORM_ENDPOINT = "https://formcarry.com/s/YOUR_FORM_ID";
 
   function sanitizePhone(value) {
-    var cleaned = value.replace(/[^0-9+]/g, "");
-    if (cleaned.indexOf("+") > 0) {
-      cleaned = cleaned.replace(/\+/g, "");
-    }
-    if ((cleaned.match(/\+/g) || []).length > 1) {
-      cleaned = "+" + cleaned.replace(/\+/g, "");
-    }
-    return cleaned;
+    var hasLeadingPlus = value.trim().charAt(0) === "+";
+    var digitsOnly = value.replace(/\D/g, "");
+    return hasLeadingPlus ? "+" + digitsOnly : digitsOnly;
   }
 
   function sanitizeName(value) {
@@ -162,16 +156,19 @@ document.addEventListener("DOMContentLoaded", function () {
         nameInput.focus();
         return;
       }
+
       if (!phoneOk) {
         statusEl.textContent = "Телефон должен содержать только цифры и необязательный + в начале (10–15 цифр).";
         phoneInput.focus();
         return;
       }
+
       if (!emailOk) {
         statusEl.textContent = "Введите корректный e-mail, например name@domain.ru.";
         emailInput.focus();
         return;
       }
+
       if (!consent) {
         statusEl.textContent = "Подтвердите согласие на обработку персональных данных.";
         consentInput.focus();
@@ -201,6 +198,9 @@ document.addEventListener("DOMContentLoaded", function () {
           }
           statusEl.textContent = "Заявка отправлена. Мы свяжемся с вами в ближайшее время.";
           form.reset();
+          setFieldInvalid(nameInput, false);
+          setFieldInvalid(phoneInput, false);
+          setFieldInvalid(emailInput, false);
         })
         .catch(function () {
           statusEl.textContent = "Не удалось отправить форму. Попробуйте отправить ещё раз.";
