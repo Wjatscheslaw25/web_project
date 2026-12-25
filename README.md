@@ -2,7 +2,7 @@
 
 - **Демо:** https://wjatscheslaw25.github.io/web_project/
 - **Репозиторий:** https://github.com/Wjatscheslaw25/web_project
-- **Отправка формы:** Formcarry (https://formcarry.com/s/gLxDSJ3_Net) через `fetch` без перезагрузки страницы.
+- **Отправка формы:** Formcarry (https://app.formcarry.com/form/gLxDSJ3_Net) через `fetch` без перезагрузки страницы.
 
 ## Что реализовано
 - Mobile-first адаптивная вёрстка (`index.html`, `css/style.css`), шрифт `Montserrat`.
