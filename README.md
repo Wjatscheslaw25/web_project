@@ -1,4 +1,4 @@
-# Drupal-coder — учебный проект по дисциплине «Веб-интерфейсы»
+# Drupal-coder - учебный проект по дисциплине «Веб-интерфейсы»
 
 - **Демо:** https://wjatscheslaw25.github.io/web_project/
 - **Репозиторий:** https://github.com/Wjatscheslaw25/web_project
