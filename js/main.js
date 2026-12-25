@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
+  // --- Мобильное меню ---
   var burgerBtn = document.getElementById("burger-btn");
   var mobileMenu = document.getElementById("mobile-menu");
-
   if (burgerBtn && mobileMenu) {
     burgerBtn.addEventListener("click", function () {
       var expanded = burgerBtn.getAttribute("aria-expanded") === "true";
@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // --- Слайдер отзывов ---
   var reviews = [
     {
       quote: "«Команда оперативно решила задачу с оптимизацией запросов и настроила регулярные бэкапы. Сайт работает стабильно.»",
@@ -50,8 +51,9 @@ document.addEventListener("DOMContentLoaded", function () {
     var item = reviews[reviewIndex];
     reviewText.textContent = item.quote;
     reviewAuthor.textContent = item.author;
-    reviewCounter.textContent = "0" + (reviewIndex + 1) + " / 0" + reviews.length;
+    reviewCounter.textContent = "0" + (reviewIndex + 1) + "/ 0" + reviews.length;
   }
+  renderReview();
 
   if (prevBtn) {
     prevBtn.addEventListener("click", function () {
@@ -59,7 +61,6 @@ document.addEventListener("DOMContentLoaded", function () {
       renderReview();
     });
   }
-
   if (nextBtn) {
     nextBtn.addEventListener("click", function () {
       reviewIndex = (reviewIndex + 1) % reviews.length;
@@ -67,22 +68,113 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // --- Валидация и отправка формы ---
   var form = document.getElementById("contact-form");
   var submitBtn = document.getElementById("submit-btn");
   var statusEl = document.getElementById("form-status");
-  var FORM_ENDPOINT = "https://formcarry.com/s/YOUR_FORM_ID";
+  var FORM_ENDPOINT = "https://formcarry.com/s/gLxDSJ3_Net"; // ТВОЙ РЕАЛЬНЫЙ ЭНДПОИНТ
+
+  function sanitizePhone(value) {
+    var cleaned = value.replace(/[^0-9+]/g, "");
+    if (cleaned.indexOf("+") > 0) {
+      cleaned = cleaned.replace(/\+/g, "");
+    }
+    if ((cleaned.match(/\+/g) || []).length > 1) {
+      cleaned = "+" + cleaned.replace(/\+/g, "");
+    }
+    return cleaned;
+  }
+
+  function sanitizeName(value) {
+    return value.replace(/[^A-Za-zА-Яа-яЁё\s-]/g, "");
+  }
+
+  function isValidPhone(value) {
+    var digits = value.replace(/\D/g, "");
+    return /^\+?[0-9]{10,15}$/.test(value) && digits.length >= 10 && digits.length <= 15;
+  }
+
+  function isValidName(value) {
+    return /^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s-]{1,59}$/.test(value.trim());
+  }
+
+  function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+  }
+
+  function setFieldInvalid(field, invalid) {
+    if (!field) {
+      return;
+    }
+    if (invalid) {
+      field.classList.add("is-invalid");
+    } else {
+      field.classList.remove("is-invalid");
+    }
+  }
 
   if (form && submitBtn && statusEl) {
+    var nameInput = form.elements.name;
+    var phoneInput = form.elements.phone;
+    var emailInput = form.elements.email;
+    var consentInput = form.elements.consent;
+
+    nameInput.addEventListener("input", function () {
+      var filtered = sanitizeName(nameInput.value);
+      if (nameInput.value !== filtered) {
+        nameInput.value = filtered;
+      }
+      setFieldInvalid(nameInput, false);
+    });
+
+    phoneInput.addEventListener("input", function () {
+      var filtered = sanitizePhone(phoneInput.value);
+      if (phoneInput.value !== filtered) {
+        phoneInput.value = filtered;
+      }
+      setFieldInvalid(phoneInput, false);
+    });
+
+    emailInput.addEventListener("input", function () {
+      setFieldInvalid(emailInput, false);
+    });
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
 
-      var name = form.elements.name.value.trim();
-      var phone = form.elements.phone.value.trim();
-      var email = form.elements.email.value.trim();
-      var consent = form.elements.consent.checked;
+      var name = nameInput.value.trim();
+      var phone = sanitizePhone(phoneInput.value.trim());
+      var email = emailInput.value.trim();
+      var consent = consentInput.checked;
 
-      if (!name || !phone || !email || !consent) {
-        statusEl.textContent = "Заполните обязательные поля и подтвердите согласие.";
+      phoneInput.value = phone;
+
+      var nameOk = isValidName(name);
+      var phoneOk = isValidPhone(phone);
+      var emailOk = isValidEmail(email);
+
+      setFieldInvalid(nameInput, !nameOk);
+      setFieldInvalid(phoneInput, !phoneOk);
+      setFieldInvalid(emailInput, !emailOk);
+
+      if (!nameOk) {
+        statusEl.textContent = "Имя должно содержать только буквы, пробел или дефис (от 2 символов).";
+        nameInput.focus();
+        return;
+      }
+      if (!phoneOk) {
+        statusEl.textContent = "Телефон должен содержать только цифры и необязательный + в начале (10–15 цифр).";
+        phoneInput.focus();
+        return;
+      }
+      if (!emailOk) {
+        statusEl.textContent = "Введите корректный e-mail, например name@domain.ru.";
+        emailInput.focus();
+        return;
+      }
+      if (!consent) {
+        statusEl.textContent = "Подтвердите согласие на обработку персональных данных.";
+        consentInput.focus();
         return;
       }
 
